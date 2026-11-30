@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#14263f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>حسابداری آفلاین</title>
+<style>
+:root{--navy:#14263f;--blue:#2563eb;--bg:#f1f5f9;--line:#e2e8f0;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172438;font-family:Tahoma,Arial,sans-serif;font-size:14px}
+header{background:linear-gradient(120deg,#14263f,#243f62);color:#fff;padding:22px 16px}header h1{margin:0 0 7px;font-size:22px}header p{margin:0;color:#d8e2ef;font-size:12px}
+main{max-width:1000px;margin:auto;padding:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tile,.panel{background:#fff;border:1px solid #e8edf3;border-radius:14px;padding:14px;box-shadow:0 3px 12px #14263f0a}.tile span{color:var(--muted);font-size:12px}.tile b{display:block;font-size:18px;margin-top:8px;overflow-wrap:anywhere}
+.panel{margin-top:12px}.panel h2{font-size:16px;margin:0 0 13px}.field{margin:8px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select,textarea{width:100%;min-width:0;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#fff;color:#172438}textarea{min-height:76px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 13px;cursor:pointer}.primary{background:var(--blue);color:#fff}.gray{background:#e8eef5;color:#1e293b}.danger{background:#fee2e2;color:#991b1b}.green{color:#07845b}.red{color:#c33b3b}.blue{color:#2563eb}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btnrow button{flex:1 1 auto}.small,.status{font-size:12px;color:var(--muted);line-height:1.8}.status{margin-top:8px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px}td,th{text-align:right;border-bottom:1px solid var(--line);padding:10px 7px;vertical-align:top}th{color:var(--muted);font-weight:normal;background:#f8fafc}.del{padding:6px 9px;background:#fee2e2;color:#991b1b}.edit{padding:6px 9px;background:#dbeafe;color:#1d4ed8}.empty{text-align:center;color:#94a3b8;padding:20px}
+.date3{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:6px}.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.topline select{max-width:180px}.hint{background:#eff6ff;border-radius:10px;padding:10px;color:#1e40af;font-size:12px;line-height:1.8}
+@media(min-width:650px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}
+@media print{body{background:#fff;font-size:11px}header{background:#fff!important;color:#111;padding:0 0 12px;border-bottom:2px solid #222}header p{color:#444}main{max-width:none;padding:0}.no-print,.entry-panel,.backup-panel{display:none!important}.panel,.tile{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.grid{grid-template-columns:repeat(5,1fr)}.panel{margin-top:8px;padding:9px}table{min-width:0;font-size:10px}td,th{padding:6px 4px}.print-only{display:block!important}}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<header><h1>حسابداری آفلاین</h1><p>ثبت فروش، خرید، دریافت و پرداخت — ذخیره خودکار در همین دستگاه</p></header>
+<main>
+<div class="grid">
+ <div class="tile"><span>مجموع فروش</span><b class="green" id="sumSale">۰</b></div>
+ <div class="tile"><span>مجموع خرید</span><b class="red" id="sumBuy">۰</b></div>
+ <div class="tile"><span>مجموع دریافت و رسیدگی</span><b class="blue" id="sumReceive">۰</b></div>
+ <div class="tile"><span>مجموع بردگی</span><b class="red" id="sumBardagi">۰</b></div>
+ <div class="tile"><span>مانده حساب</span><b id="sumBalance">۰</b></div>
+</div>
+<section class="panel voice-panel">
+<h2>🎙️ ثبت تراکنش با صدا</h2>
+<p class="small">مثال: «فروش پنج هزار افغانی از احمد»، «خرید ۲۵۰ دالر»، «بردگی ۱۰۰۰ افغانی» یا «رسیدگی ۳۰۰ دالر». متن را بررسی کنید و سپس انتقال به فرم را بزنید.</p>
+<textarea id="voiceText" placeholder="متن صحبت شما اینجا نمایش داده می‌شود..." style="min-height:65px"></textarea>
+<div class="btnrow"><button type="button" class="primary" id="voiceStart">🎙️ شروع صحبت</button><button type="button" class="gray" id="voiceStop" disabled>توقف</button><button type="button" class="gray" id="voiceFill">انتقال به فرم ثبت</button></div>
+<div class="status" id="voiceStatus">برای تشخیص صدا از مرورگر سازگار استفاده کنید.</div>
+</section>
+<section class="panel entry-panel">
+<h2 id="formTitle">ثبت تراکنش جدید</h2>
+<form id="entryForm">
+<div class="formgrid">
+ <div class="field split">
+  <select id="kind"><option value="sale">فروش</option><option value="buy">خرید</option><option value="receive">دریافت پول</option><option value="pay">پرداخت پول</option><option value="bardagi">بردگی</option><option value="rasidagi">رسیدگی</option></select>
+  <select id="currency"><option value="AFN">افغانی (AFN)</option><option value="USD">دالر (USD)</option></select>
+ </div>
+ <div class="field"><input id="amount" type="text" inputmode="decimal" required placeholder="مبلغ"></div>
+ <div class="field"><label class="small">تاریخ (شمسی)</label><div class="date3"><select id="dd"></select><select id="dm"></select><select id="dy"></select></div><input id="date" type="hidden"></div>
+ <div class="field"><input id="description" placeholder="شرح / نام مشتری یا فروشنده"></div>
+ <div class="field"><input id="project" placeholder="نام پروژه یا بخش (اختیاری)"></div>
+</div>
+<div class="btnrow"><button class="primary" type="submit" id="submitBtn">ذخیره تراکنش</button><button class="gray" type="button" id="cancelEdit" hidden>لغو ویرایش</button></div>
+<p class="small">ذخیره اطلاعات به‌صورت خودکار انجام می‌شود و برای کارکرد برنامه اینترنت لازم نیست.</p>
+</form>
+</section>
+<section class="panel">
+<div class="topline"><h2>فهرست تراکنش‌ها</h2><select id="filterCurrency"><option value="all">همه ارزها</option><option value="AFN">فقط افغانی</option><option value="USD">فقط دالر</option></select></div>
+<div class="split field"><input id="search" placeholder="جستجو در شرح یا پروژه"><select id="filterKind"><option value="all">همه نوع‌ها</option><option value="sale">فروش</option><option value="buy">خرید</option><option value="receive">دریافت</option><option value="pay">پرداخت</option><option value="bardagi">بردگی</option><option value="rasidagi">رسیدگی</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>شرح / پروژه</th><th>مبلغ</th><th class="no-print">عملیات</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="btnrow no-print"><button class="primary" id="pdf">چاپ / ذخیره PDF</button><button class="gray" id="csv">خروجی Excel (CSV)</button><button class="danger" id="wipe">حذف همه اطلاعات</button></div>
+<p class="small no-print">برای PDF، دکمه «چاپ / ذخیره PDF» را بزنید و در پنجره چاپ اندروید گزینه «Save as PDF / ذخیره به‌صورت PDF» را انتخاب کنید.</p>
+</section>
+<section class="panel backup-panel">
+<h2>پشتیبان‌گیری و بازیابی</h2>
+<div class="btnrow"><button class="gray" id="backup">دانلود نسخه پشتیبان</button><button class="gray" id="restoreBtn">بازیابی نسخه پشتیبان</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+<p class="small">برای جلوگیری از گم‌شدن اطلاعات، گاهی نسخه پشتیبان بگیرید. فایل پشتیبان را در جای امن نگهداری کنید.</p>
+</section>
+<section class="panel print-only"><p>گزارش حسابداری — تاریخ چاپ: <span id="printDate"></span></p></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), KEY='simple_accounting_v2', KEY2='offline_accounting_v3';
+const labels={sale:'فروش',buy:'خرید',receive:'دریافت',pay:'پرداخت',bardagi:'بردگی',rasidagi:'رسیدگی'};
+let data=[],editing=null;
+try{data=JSON.parse(localStorage.getItem(KEY2)||'null')||JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+data=data.map(x=>({...x,date:normDate(x.date)}));
+const digits='۰۱۲۳۴۵۶۷۸۹',arabic='٠١٢٣٤٥٦٧٨٩';
+const MONTHS=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
+function g2j(gy,gm,gd){const t=[0,31,59,90,120,151,181,212,243,273,304,334];const gy2=gm>2?gy+1:gy;let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+t[gm-1];let jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}const jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);const jd=1+(days<186?days%31:(days-186)%30);return [jy,jm,jd]}
+function jLeap(y){return [1,5,9,13,17,22,26,30].includes(y%33)}
+function jDays(y,m){return m<=6?31:m<=11?30:(jLeap(y)?30:29)}
+const p2=n=>String(n).padStart(2,'0');
+function todayJ(){const d=new Date(),j=g2j(d.getFullYear(),d.getMonth()+1,d.getDate());return j[0]+'/'+p2(j[1])+'/'+p2(j[2])}
+function normDate(s){s=String(s||'');const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m&&+m[1]>1700){const j=g2j(+m[1],+m[2],+m[3]);return j[0]+'/'+p2(j[1])+'/'+p2(j[2])}return s}
+function fa(s){return String(s).replace(/\d/g,c=>digits[c])}
+function fillDays(){const y=+$('dy').value,m=+$('dm').value,cur=+$('dd').value||1,n=jDays(y,m);$('dd').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${fa(i+1)}</option>`).join('');$('dd').value=Math.min(cur,n);syncDate()}
+function syncDate(){$('date').value=$('dy').value+'/'+p2($('dm').value)+'/'+p2($('dd').value)}
+function setDate(str){const m=normDate(str).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);const t=todayJ().split('/').map(Number);const [y,mo,d]=m?[+m[1],+m[2],+m[3]]:t;const ty=t[0];let ys=[];for(let i=ty-10;i<=ty+2;i++)ys.push(i);if(!ys.includes(y))ys.push(y);ys.sort((a,b)=>b-a);$('dy').innerHTML=ys.map(v=>`<option value="${v}">${fa(v)}</option>`).join('');$('dm').innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');$('dy').value=y;$('dm').value=mo;fillDays();$('dd').value=d;syncDate()}
+function showDate(s){return fa(normDate(s))}
+
+function en(v){return String(v).replace(/[۰-۹]/g,c=>digits.indexOf(c)).replace(/[٠-٩]/g,c=>arabic.indexOf(c)).replace(/[٬,\s]/g,'').replace(/٫/g,'.')}
+function fmt(n,c){return Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:2})+' '+(c==='USD'?'دالر':'افغانی')}
+function save(){try{localStorage.setItem(KEY2,JSON.stringify(data));render()}catch(e){alert('حافظه مرورگر پر شده یا ذخیره‌سازی مسدود است. نسخه پشتیبان بگیرید.')}} 
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totals(kind,currency){return data.filter(x=>x.kind===kind&&x.currency===currency).reduce((s,x)=>s+Number(x.amount),0)}
+function render(){
+ const cur=$('filterCurrency').value, currencies=cur==='all'?['AFN','USD']:[cur];
+ const sum=(kind)=>currencies.reduce((s,c)=>s+totals(kind,c),0);
+ $('sumSale').textContent=currencies.map(c=>fmt(totals('sale',c),c)).join(' | ')||'۰';
+ $('sumBuy').textContent=currencies.map(c=>fmt(totals('buy',c),c)).join(' | ');
+ $('sumBardagi').textContent=currencies.map(c=>fmt(totals('bardagi',c),c)).join(' | ');
+ $('sumReceive').textContent=currencies.map(c=>fmt(totals('receive',c)+totals('rasidagi',c),c)).join(' | ');
+ const bal=currencies.map(c=>({c,n:totals('sale',c)+totals('receive',c)+totals('rasidagi',c)-totals('buy',c)-totals('pay',c)-totals('bardagi',c)}));
+ $('sumBalance').textContent=bal.map(x=>fmt(x.n,x.c)).join(' | ');
+ $('sumBalance').className=bal.every(x=>x.n>=0)?'green':'red';
+ const q=$('search').value.trim().toLowerCase(), k=$('filterKind').value;
+ const rows=data.filter(x=>(cur==='all'||x.currency===cur)&&(k==='all'||x.kind===k)&&(!q||(x.note+' '+(x.project||'')).toLowerCase().includes(q))).slice().reverse();
+ $('list').innerHTML=rows.map(x=>`<tr><td>${showDate(x.date)}</td><td>${labels[x.kind]||x.kind}</td><td>${esc(x.note||'—')}${x.project?'<br><span class="small">پروژه: '+esc(x.project)+'</span>':''}</td><td>${fmt(x.amount,x.currency||'AFN')}</td><td class="no-print"><button class="edit" data-edit="${esc(x.id)}">ویرایش</button> <button class="del" data-del="${esc(x.id)}">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">تراکنشی پیدا نشد</td></tr>';
+}
+function resetForm(){editing=null;$('entryForm').reset();setDate(todayJ());$('formTitle').textContent='ثبت تراکنش جدید';$('submitBtn').textContent='ذخیره تراکنش';$('cancelEdit').hidden=true}
+setDate(todayJ());
+['dy','dm'].forEach(id=>$(id).addEventListener('change',fillDays));$('dd').addEventListener('change',syncDate);
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number(en($('amount').value));
+ if(!Number.isFinite(amount)||amount<=0){alert('مبلغ معتبر وارد کنید.');return}
+ const item={id:editing||('t'+Date.now()+Math.random().toString(16).slice(2)),kind:$('kind').value,amount,currency:$('currency').value,date:$('date').value,note:$('description').value.trim(),project:$('project').value.trim()};
+ if(editing){data=data.map(x=>String(x.id)===String(editing)?item:x)}else data.push(item);
+ save();resetForm();
+});
+$('cancelEdit').onclick=resetForm;
+$('list').addEventListener('click',e=>{
+ const del=e.target.dataset.del, edit=e.target.dataset.edit;
+ if(del&&confirm('این تراکنش حذف شود؟')){data=data.filter(x=>String(x.id)!==del);save()}
+ if(edit){const x=data.find(y=>String(y.id)===edit);if(!x)return;editing=x.id;$('kind').value=x.kind;$('currency').value=x.currency||'AFN';$('amount').value=x.amount;setDate(x.date);$('description').value=x.note||'';$('project').value=x.project||'';$('formTitle').textContent='ویرایش تراکنش';$('submitBtn').textContent='ذخیره تغییرات';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+});
+['filterCurrency','filterKind','search'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('pdf').onclick=()=>{$('printDate').textContent=fa(todayJ());window.print()};
+$('csv').onclick=()=>{
+ const rows=[['تاریخ','نوع','شرح','پروژه','ارز','مبلغ'],...data.map(x=>[x.date,labels[x.kind],x.note,x.project||'',x.currency||'AFN',x.amount])];
+ const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'hesabداری.csv');
+};
+function download(blob,name){const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const pl=n=>(C.Plugins&&C.Plugins[n])||C.registerPlugin(n);const r=new FileReader();r.onload=async()=>{try{const w=await pl('Filesystem').writeFile({path:name,data:String(r.result).split(',')[1],directory:'CACHE'});await pl('Share').share({title:name,url:w.uri,dialogTitle:'ذخیره یا ارسال فایل'})}catch(e){alert('خطا در ذخیره فایل: '+(e&&e.message||e))}};r.readAsDataURL(blob);return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('backup').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'accounting-backup.json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;if(confirm('اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟')){data=d;save();resetForm()}}catch(err){alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
+$('wipe').onclick=()=>{if(confirm('تمام اطلاعات برای همیشه از این دستگاه حذف شود؟')){data=[];save();resetForm()}};
+
+const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false,recognizer=null;
+if(SpeechAPI){
+ recognizer=new SpeechAPI();recognizer.lang='fa-IR';recognizer.continuous=true;recognizer.interimResults=true;
+ recognizer.onstart=()=>{listening=true;$('voiceStart').disabled=true;$('voiceStop').disabled=false;$('voiceStatus').textContent='گوش می‌کنم؛ صحبت کنید.'};
+ recognizer.onresult=e=>{let finalText='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript}if(finalText)$('voiceText').value=($('voiceText').value+' '+finalText).trim();$('voiceStatus').textContent=interim?'در حال تشخیص: '+interim:'متن دریافت شد؛ آن را بررسی کنید.'};
+ recognizer.onerror=e=>$('voiceStatus').textContent='خطای میکروفون/تشخیص صدا: '+e.error;
+ recognizer.onend=()=>{listening=false;$('voiceStart').disabled=false;$('voiceStop').disabled=true;if($('voiceText').value)$('voiceStatus').textContent='صحبت پایان یافت؛ متن را بررسی کنید.'};
+ $('voiceStart').onclick=()=>{try{recognizer.start()}catch(e){$('voiceStatus').textContent='چند لحظه صبر کنید و دوباره شروع کنید.'}};
+ $('voiceStop').onclick=()=>{if(listening)recognizer.stop()};
+}else{$('voiceStart').disabled=true;$('voiceStatus').textContent='این مرورگر تشخیص گفتار را پشتیبانی نمی‌کند؛ از Chrome یا میکروفون صفحه‌کلید گوشی استفاده کنید.'}
+function voiceParse(t){
+ const d='۰۱۲۳۴۵۶۷۸۹',a='٠١٢٣٤٥٦٧٨٩';t=String(t).replace(/[۰-۹]/g,c=>d.indexOf(c)).replace(/[٠-٩]/g,c=>a.indexOf(c)).replace(/[٬,]/g,'').toLowerCase();
+ let kind=null;if(/بردگی/.test(t))kind='bardagi';else if(/رسیدگی/.test(t))kind='rasidagi';else if(/خرید|هزینه|مصرف/.test(t))kind='buy';else if(/فروش|درآمد/.test(t))kind='sale';else if(/دریافت|رسید|گرفتم/.test(t))kind='receive';else if(/پرداخت|برداشت|خرج|دادم/.test(t))kind='pay';
+ const m=t.match(/\d+(?:\.\d+)?/);let amount=m?Number(m[0]):null;
+ const w={'یک':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'صد':100,'هزار':1000,'میلیون':1000000};
+ if(!amount){let n=0,b=0;t.split(/\s+/).forEach(x=>{if(w[x]!=null){if(w[x]>=100)b=(b||1)*w[x];else b+=w[x]}else if(/افغانی|دالر|دلار/.test(x)){n+=b;b=0}});n+=b;if(n)amount=n}
+ return {kind,amount,currency:/دالر|دلار|\busd\b/.test(t)?'USD':'AFN'};
+}
+$('voiceFill').onclick=()=>{const t=$('voiceText').value.trim();if(!t){$('voiceStatus').textContent='اول صحبت کنید یا متن را بنویسید.';return}const v=voiceParse(t);if(!v.kind||!v.amount){$('voiceStatus').textContent='نوع تراکنش یا مبلغ تشخیص نشد؛ مثال: فروش ۵۰۰۰ افغانی';return}$('kind').value=v.kind;$('currency').value=v.currency;$('amount').value=v.amount;$('description').value=t;setDate(todayJ());$('voiceStatus').textContent='به فرم منتقل شد؛ برای ثبت نهایی دکمه ذخیره تراکنش را بزنید.';document.querySelector('.entry-panel').scrollIntoView({behavior:'smooth'})};
+
+render();
+})();
+</script>
+<script>
+(function(){
+var C=window.Capacitor;
+if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+function P(n){return (C.Plugins&&C.Plugins[n])||C.registerPlugin(n)}
+function $(i){return document.getElementById(i)}
+var SR=P('SpeechRecognition'),base='';
+function ui(s){$('voiceStart').disabled=s;$('voiceStop').disabled=!s}
+ui(false);
+$('voiceStatus').textContent='آماده؛ دکمه شروع را بزنید.';
+$('voiceStart').onclick=async function(){
+ try{
+  var a=await SR.available();
+  if(!a.available){$('voiceStatus').textContent='تشخیص گفتار روی این گوشی فعال نیست.';return}
+  var p=await SR.requestPermissions();
+  if(p.speechRecognition!=='granted'){$('voiceStatus').textContent='اجازه میکروفون داده نشد.';return}
+  base=$('voiceText').value;
+  await SR.removeAllListeners();
+  await SR.addListener('partialResults',function(d){var t=(d.matches&&d.matches[0])||'';$('voiceText').value=(base+' '+t).trim()});
+  await SR.addListener('listeningState',function(d){if(d.status==='stopped'){ui(false);$('voiceStatus').textContent='صحبت پایان یافت؛ متن را بررسی کنید.'}});
+  ui(true);$('voiceStatus').textContent='گوش می‌کنم؛ صحبت کنید.';
+  await SR.start({language:'fa-IR',maxResults:1,partialResults:true,popup:false});
+ }catch(e){ui(false);$('voiceStatus').textContent='خطای تشخیص صدا: '+(e&&e.message||e)}
+};
+$('voiceStop').onclick=async function(){try{await SR.stop()}catch(e){}ui(false)};
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});return}navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body></html>
